@@ -122,11 +122,12 @@ def n(value):
 
 
 def render_platform_title(language, location="main"):
-    # Native st.title cannot set lang/translate. Preserve the exact localized
-    # brand and replace the DOM subtree when the selected language changes.
+    # Native st.title cannot set lang/translate.  Do not key this layout
+    # container: a title can be rendered from more than one fallback branch,
+    # and Streamlit requires every element key to be unique per run.
     language = language if language in PLATFORM_NAMES else "fr"
     direction = "rtl" if language == "ar" else "ltr"
-    with st.container(key=f"platform_title_{location}_{language}"):
+    with st.container():
         st.html(
             f'<h1 id="platform-title-{location}-{language}" lang="{language}" '
             f'dir="{direction}" translate="no" class="notranslate">'
@@ -182,7 +183,8 @@ if not user and not account_db_error:
     auth_page(ss.language)
     st.stop()
 if not user and account_db_error:
-    render_platform_title(selected_language)
+    # The overview below owns the main title.  Rendering it here as well
+    # creates the same keyed container twice on the fallback path.
     st.info(
         "Mode traitement sans compte : importez et préparez vos fichiers. "
         "La connexion et les quotas seront disponibles dès le retour de la base des comptes."
