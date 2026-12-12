@@ -165,6 +165,13 @@ Données|||Data|||البيانات
 Numéro d’enregistrement|||Record number|||رقم السجل
 Empreinte SHA-256|||SHA-256 hash|||بصمة SHA-256
 Motifs de rejet|||Rejection reasons|||أسباب الرفض
+Sources du lot|||Batch sources|||مصادر الدفعة
+Sous-ensemble des lignes en quarantaine.|||A subset of quarantined rows.|||جزء من الصفوف المعزولة.
+Rechercher une colonne|||Search for a column|||البحث عن عمود
+Une ligne peut compter plusieurs motifs de rejet.|||A row can have more than one rejection reason.|||قد يكون للصف أكثر من سبب للرفض.
+Aucune colonne correspondante.|||No matching columns.|||لا توجد أعمدة مطابقة.
+Aucune valeur manquante dans les colonnes affichées.|||No missing values in the displayed columns.|||لا توجد قيم مفقودة في الأعمدة المعروضة.
+Les 10 valeurs les plus élevées sont affichées dans le graphique.|||The chart shows the 10 highest values.|||يعرض الرسم البياني أعلى 10 قيم.
 """
 
 CATALOG = {}
