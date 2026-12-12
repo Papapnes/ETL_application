@@ -38,6 +38,28 @@ def test_navigation_without_data_does_not_crash():
         assert not app.exception
 
 
+def test_review_charts_and_column_search():
+    app = signed_in_app(APP, default_timeout=30).run()
+    app.button(key="demo_start").click().run()
+    button(app, "Appliquer et contrôler").click().run()
+    app.session_state["control_364"] = "Quarantaine"
+    app.run()
+    assert not app.exception
+    assert app.get("vega_lite_chart")
+
+    app.session_state["control_364"] = "Qualité"
+    app.session_state["result"]["accepted"].loc[0, "region"] = ""
+    app.run()
+    assert not app.exception
+    assert app.get("vega_lite_chart")
+    app.text_input[0].set_value("REGION").run()
+    assert app.dataframe[0].value["Colonne"].tolist() == ["region"]
+    app.text_input[0].set_value("column-that-does-not-exist").run()
+    assert not app.exception
+    assert any(item.value == "Aucune colonne correspondante." for item in app.info)
+    assert [metric.value for metric in app.metric[:4]] == ["12", "8", "4", "1"]
+
+
 def test_batch_selection_survives_navigation():
     from etl.engine import default_recipe, extract
 

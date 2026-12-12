@@ -34,7 +34,7 @@ from ui.accounts import (
     sign_out,
 )
 from ui.i18n import LANGUAGES, display_metadata, display_rejections, translate
-from ui.layout import render_contact, render_styles
+from ui.layout import render_contact, render_ranked_counts, render_styles
 
 t = partial(translate, language=st.session_state.get("language", "fr"))
 
@@ -362,15 +362,18 @@ elif ss.stage == "2 · Préparer":
     )
     names = [d.key for d in ss.datasets]
     defaults = [key for key in ss.selected_keys if key in names] or names[:1]
-    selected = st.multiselect(
-        t("Tables à traiter ensemble"), names, default=defaults, key=f"selection_{ss.revision}"
-    )
-    ss.selected_keys = selected
-    datasets = [d for d in ss.datasets if d.key in selected]
-    if not datasets:
-        st.info(t("Sélectionnez une table pour afficher l’aperçu."))
-        st.stop()
-    chosen = st.selectbox(t("Aperçu de la source"), selected, key="control_239")
+    with st.container(key="source_filters", border=True):
+        st.subheader(t("Sources du lot"))
+        tables, preview = st.columns([3, 2])
+        selected = tables.multiselect(
+            t("Tables à traiter ensemble"), names, default=defaults, key=f"selection_{ss.revision}"
+        )
+        ss.selected_keys = selected
+        datasets = [d for d in ss.datasets if d.key in selected]
+        if not datasets:
+            st.info(t("Sélectionnez une table pour afficher l’aperçu."))
+            st.stop()
+        chosen = preview.selectbox(t("Aperçu de la source"), selected, key="control_239")
     source = next((d for d in datasets if d.key == chosen))
     st.dataframe(source.frame.head(100), hide_index=True, height=240)
     st.caption(t("100 premières lignes au maximum · {v0} lignes dans cette table", v0=n(len(source.frame))))
@@ -513,13 +516,20 @@ elif ss.stage == "3 · Contrôler":
         st.stop()
     result, report = (ss.result, ss.result["report"])
     st.caption(t("Recette appliquée : {v0} · résultat figé de ce traitement", v0=report["recipe_name"]))
-    cols = st.columns(4)
-    for col, label, value in zip(
-        cols,
-        ["Lignes sources", "Lignes valides", "En quarantaine", "Doublons écartés"],
-        [report["input_rows"], report["accepted_rows"], report["rejected_rows"], report["duplicate_rows"]],
-    ):
-        col.metric(t(label), n(value), border=True)
+    with st.container(key="review_kpis"):
+        cols = st.columns(4)
+        for col, label, value in zip(
+            cols,
+            ["Lignes sources", "Lignes valides", "En quarantaine", "Doublons écartés"],
+            [
+                report["input_rows"],
+                report["accepted_rows"],
+                report["rejected_rows"],
+                report["duplicate_rows"],
+            ],
+        ):
+            help_text = t("Sous-ensemble des lignes en quarantaine.") if label == "Doublons écartés" else None
+            col.metric(t(label), n(value), border=True, help=help_text)
     if report["rejected_rows"]:
         st.warning(
             t(
@@ -534,13 +544,18 @@ elif ss.stage == "3 · Contrôler":
                 "Le lot est partiel : des fichiers n’ont pas pu être importés. Ils seront signalés dans le rapport."
             )
         )
-    view = st.segmented_control(
-        t("Vue du résultat"),
-        ["Données valides", "Quarantaine", "Qualité", "Traçabilité"],
-        default="Données valides",
-        format_func=t,
-        key="control_364",
-    )
+    with st.container(key="review_filters", border=True):
+        view = st.segmented_control(
+            t("Vue du résultat"),
+            ["Données valides", "Quarantaine", "Qualité", "Traçabilité"],
+            default="Données valides",
+            format_func=t,
+            key="control_364",
+        )
+        if view == "Qualité":
+            column_search = st.text_input(
+                t("Rechercher une colonne"), key=f"quality_search_{report['run_id']}"
+            )
     if view == "Quarantaine":
         st.dataframe(
             display_rejections(result["rejected"].head(500), ss.language),
@@ -548,21 +563,39 @@ elif ss.stage == "3 · Contrôler":
             column_config={"_etl_issues": t("Motifs de rejet")},
         )
         if report["issue_counts"]:
-            st.dataframe(
-                pd.DataFrame(
-                    [(t(reason), count) for reason, count in report["issue_counts"].items()],
-                    columns=[t("Motif"), t("Occurrences")],
-                ),
-                hide_index=True,
+            issues = pd.DataFrame(
+                [(t(reason), count) for reason, count in report["issue_counts"].items()],
+                columns=[t("Motif"), t("Occurrences")],
             )
+            with st.container(key="review_issues", border=True):
+                st.subheader(t("Motifs de rejet"))
+                st.caption(t("Une ligne peut compter plusieurs motifs de rejet."))
+                render_ranked_counts(issues, t("Motif"), t("Occurrences"), t, color="#9A4B13")
+                st.dataframe(issues, hide_index=True)
     elif view == "Qualité":
         business = result["accepted"].drop(columns=[c for c in result["accepted"] if c.startswith("_etl_")])
         p = profile(business)
-        st.metric(t("Complétude des données valides"), f"{p['completeness']} %")
-        st.caption(
-            t("Part des cellules non vides après traitement ; ce taux ne mesure pas l’exactitude métier.")
-        )
-        st.dataframe(display_metadata(p["column_profile"], ss.language), hide_index=True)
+        with st.container(key="review_quality", border=True):
+            st.metric(t("Complétude des données valides"), f"{p['completeness']} %" if business.size else "—")
+            st.caption(
+                t("Part des cellules non vides après traitement ; ce taux ne mesure pas l’exactitude métier.")
+            )
+            columns = p["column_profile"]
+            if column_search.strip():
+                matches = (
+                    columns["Colonne"]
+                    .astype(str)
+                    .str.contains(column_search.strip(), case=False, regex=False)
+                )
+                columns = columns.loc[matches]
+            if columns.empty:
+                st.info(t("Aucune colonne correspondante."))
+            else:
+                if business.size and not render_ranked_counts(
+                    display_metadata(columns, ss.language), t("Colonne"), t("Valeurs manquantes"), t
+                ):
+                    st.caption(t("Aucune valeur manquante dans les colonnes affichées."))
+                st.dataframe(display_metadata(columns, ss.language), hide_index=True)
     elif view == "Traçabilité":
         st.dataframe(
             pd.DataFrame(report["sources"])[["file", "table", "rows", "sha256"]],
