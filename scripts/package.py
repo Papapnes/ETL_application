@@ -23,6 +23,7 @@ for directory, pattern in (
     ("accounts", "*.py"),
     ("accounts/migrations", "*.sql"),
     ("ui", "*.py"),
+    ("ui", "*.css"),
     ("tests", "*.py"),
     ("scripts", "*.py"),
     ("docs", "*.md"),

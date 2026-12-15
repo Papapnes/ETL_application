@@ -53,10 +53,11 @@ def test_catalog_is_complete_and_placeholders_match():
             assert text.strip()
             assert fields(text) == fields(source), source
     allowed = {"{v0} · {v1} UTC · {v2}"}
-    for node in ast.walk(ast.parse(APP.read_text(encoding="utf-8"))):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "t":
-            if node.args and isinstance(node.args[0], ast.Constant):
-                assert node.args[0].value in CATALOG or node.args[0].value in allowed
+    for source in [APP, APP.parent / "ui" / "landing.py"]:
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"t", "e"}:
+                if node.args and isinstance(node.args[0], ast.Constant):
+                    assert node.args[0].value in CATALOG or node.args[0].value in allowed
 
 
 @pytest.mark.parametrize("language", ["en", "ar"])

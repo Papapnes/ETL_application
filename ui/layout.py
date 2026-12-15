@@ -13,6 +13,21 @@ def layout_css(language):
     # document flow, so it cannot cover controls on small displays or at 200% zoom.
     return f"""
     <style>
+    [data-testid="stSidebar"] h1[id^="platform-title-sidebar"] {{
+        font-size: 1.1rem;
+        line-height: 1.4;
+        letter-spacing: -.025em;
+        padding-bottom: .75rem;
+    }}
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {{
+        min-height: 2.4rem;
+        padding: .35rem .65rem;
+        border-radius: .6rem;
+    }}
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {{
+        background: #e6effa;
+        color: #0055aa;
+    }}
     .st-key-sidebar_shell {{
         min-height: calc(100dvh - 7rem);
         justify-content: space-between;
