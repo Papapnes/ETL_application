@@ -1,6 +1,8 @@
 """Reviewed UI translations. French source strings are stable message identifiers."""
 
 MESSAGES = r"""
+Mode traitement sans compte : importez et préparez vos fichiers. La connexion et les quotas seront disponibles dès le retour de la base des comptes.|||Processing without an account: import and prepare your files. Sign-in and quotas will be available when the account database is restored.|||المعالجة دون حساب: استورد ملفاتك وجهّزها. سيعود تسجيل الدخول والحصص عند استعادة قاعدة بيانات الحسابات.
+Le service des comptes est temporairement indisponible. Réessayez plus tard.|||The account service is temporarily unavailable. Please try again later.|||خدمة الحسابات غير متاحة مؤقتًا. يرجى المحاولة لاحقًا.
 Plateforme de traitement des données|||DataFlow Studio|||منصّة معالجة وتحويل البيانات
 VOTRE ESPACE DE PRÉPARATION|||YOUR DATA WORKSPACE|||مساحة إعداد بياناتك
 Parcours|||Workflow|||سير العمل

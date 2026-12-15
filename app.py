@@ -23,6 +23,7 @@ from etl.engine import (
     json_bytes,
     load_recipe,
     profile,
+    run,
     validate_recipe,
 )
 from ui.accounts import (
@@ -79,6 +80,7 @@ if user and account_service is not None:
         quota = account_service.quota(ss.auth_token)
     except DatabaseError as exc:
         account_db_error = str(exc)
+anonymous_processing = not user and bool(account_db_error)
 STAGES = [
     "Vue d’ensemble",
     "1 · Importer",
@@ -86,8 +88,9 @@ STAGES = [
     "3 · Contrôler",
     "4 · Exporter",
     "Journal",
-    "Mon compte",
 ]
+if user:
+    STAGES.append("Mon compte")
 if user and user["role"] == "ADMIN":
     STAGES.append("Administration")
 if ss.stage not in STAGES:
@@ -158,8 +161,9 @@ with st.sidebar:
                 render_platform_title(selected_language, location="sidebar")
             st.set_page_config(page_title=platform_name)
             st.caption(t("VOTRE ESPACE DE PRÉPARATION"))
-            if user and quota is not None:
+            if user or anonymous_processing:
                 st.radio(t("Parcours"), STAGES, key="stage", label_visibility="collapsed", format_func=t)
+            if user and quota is not None:
                 st.caption(user["full_name"] + " · " + user["role"])
                 st.caption(
                     t("Accès illimité")
@@ -182,12 +186,14 @@ if not user and not account_db_error:
     render_platform_title(selected_language)
     auth_page(ss.language)
     st.stop()
-if not user and account_db_error:
+if anonymous_processing:
     # The overview below owns the main title.  Rendering it here as well
     # creates the same keyed container twice on the fallback path.
     st.info(
-        "Mode traitement sans compte : importez et préparez vos fichiers. "
-        "La connexion et les quotas seront disponibles dès le retour de la base des comptes."
+        t(
+            "Mode traitement sans compte : importez et préparez vos fichiers. "
+            "La connexion et les quotas seront disponibles dès le retour de la base des comptes."
+        )
     )
 if ss.stage == "Mon compte":
     account_page(ss.language)
@@ -477,20 +483,26 @@ elif ss.stage == "2 · Préparer":
             t("Appliquer et contrôler"),
             type="primary",
             icon=":material/play_arrow:",
-            disabled=quota["remaining"] == 0 or not quota["plan_active"],
+            disabled=not anonymous_processing
+            and (quota is None or quota["remaining"] == 0 or not quota["plan_active"]),
         )
-    if quota["remaining"] == 0:
+    if quota is not None and quota["remaining"] == 0:
         st.warning(t("Quota quotidien atteint ou réservé par des traitements en cours."))
-    if not quota["plan_active"]:
+    if quota is not None and not quota["plan_active"]:
         st.warning(t("Votre plan est temporairement suspendu."))
+    if user and quota is None:
+        st.warning(t("Le service des comptes est temporairement indisponible. Réessayez plus tard."))
     if submitted:
         try:
             recipe["rules"] = edited.fillna("").to_dict("records")
             validate_recipe(recipe)
             with st.spinner(t("Préparation et contrôle du lot…")):
-                result = service().execute_etl(
-                    ss.auth_token, ss.execution_request_id, datasets, recipe, ss.reviewed
-                )
+                if anonymous_processing:
+                    result = run(datasets, recipe, ss.reviewed)
+                else:
+                    result = account_service.execute_etl(
+                        ss.auth_token, ss.execution_request_id, datasets, recipe, ss.reviewed
+                    )
             result["report"]["import_failures"] = ss.import_errors
             ss.recipe, ss.result, ss.package = (recipe, result, None)
             ss.history = ([result["report"]] + ss.history)[:20]

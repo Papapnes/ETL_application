@@ -56,8 +56,14 @@ def current_user():
         return None
     account_service = service()
     if account_service is None:
-        st.session_state.pop("auth_token", None)
-        return None
+        # An authenticated session must never become anonymous during an outage.
+        st.error(
+            translate(
+                "Le service des comptes est temporairement indisponible. Réessayez plus tard.",
+                language=st.session_state.get("language", "fr"),
+            )
+        )
+        st.stop()
     try:
         return account_service.identity(token)
     except DatabaseError as exc:
