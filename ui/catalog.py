@@ -1,6 +1,43 @@
 """Reviewed UI translations. French source strings are stable message identifiers."""
 
 MESSAGES = r"""
+De la source à la décision.|||From source to decision.|||من المصدر إلى القرار.
+Vos données.|||Your data.|||بياناتك.
+Prêtes pour la suite.|||Ready for what's next.|||جاهزة للخطوة التالية.
+Importez vos fichiers. Affinez vos règles. Retrouvez des données claires, prêtes à être analysées.|||Import your files. Refine your rules. Get clear data, ready for analysis.|||استورد ملفاتك. اضبط قواعدك. واحصل على بيانات واضحة وجاهزة للتحليل.
+Vos fichiers, dans un même espace.|||Your files, in one workspace.|||ملفاتك، في مساحة واحدة.
+Aperçu interactif|||Interactive preview|||معاينة تفاعلية
+Comparer les données|||Compare the data|||مقارنة البيانات
+Avant traitement|||Before preparation|||قبل الإعداد
+Après traitement|||After preparation|||بعد الإعداد
+Extrait de la démonstration · données fictives|||Demo excerpt · synthetic data|||مقتطف من العرض · بيانات افتراضية
+Commande|||Order|||الطلب
+Client|||Client|||العميل
+Montant|||Amount|||المبلغ
+lignes prêtes à analyser|||rows ready for analysis|||صفوف جاهزة للتحليل
+lignes à préparer|||rows to prepare|||صفوف للإعداد
+Types harmonisés. Origine conservée.|||Consistent types. Source preserved.|||أنواع موحّدة. ومصدر محفوظ.
+Espaces, doublons et formats à vérifier.|||Spaces, duplicates and formats to review.|||مسافات وتكرارات وتنسيقات تحتاج إلى مراجعة.
+Importer|||Import|||استيراد
+Préparer|||Prepare|||إعداد
+Contrôler|||Review|||مراجعة
+Exporter|||Export|||تصدير
+MOINS DE RÉPÉTITION. PLUS DE CLARTÉ.|||LESS REPETITION. MORE CLARITY.|||تكرار أقل. وضوح أكثر.
+Une préparation soignée.|||Thoughtfully prepared.|||إعداد متقن.
+À chaque nouveau fichier.|||With every new file.|||مع كل ملف جديد.
+Vos règles. Réutilisables.|||Your rules. Reusable.|||قواعدك. قابلة لإعادة الاستخدام.
+Définissez votre préparation une fois. Enregistrez la recette pour les prochains fichiers de même structure.|||Set up your preparation once. Save the recipe for your next files with the same structure.|||حدّد خطوات الإعداد مرة واحدة. احفظ الوصفة للملفات التالية ذات البنية نفسها.
+Espaces retirés|||Spaces trimmed|||إزالة المسافات
+Types harmonisés|||Consistent types|||أنواع موحّدة
+Chaque détail compte.|||Every detail matters.|||كل تفصيل مهم.
+Choisissez les types, les champs obligatoires et les valeurs à contrôler. Les lignes à revoir restent en quarantaine.|||Choose types, required fields and values to check. Rows needing review stay in quarantine.|||اختر الأنواع والحقول الإلزامية والقيم المطلوب فحصها. تبقى الصفوف التي تحتاج إلى مراجعة في العزل.
+La source, toujours là.|||Always traceable.|||المصدر، حاضر دائمًا.
+Exportez vos données avec leur origine, votre recette et un rapport de traitement. Gardez une trace de chaque étape.|||Export your data with its source, your recipe and a processing report. Keep a record of every step.|||صدّر بياناتك مع مصدرها ووصفة الإعداد وتقرير المعالجة. احتفظ بسجل لكل خطوة.
+Simple à commencer. Clair à utiliser.|||Easy to start. Clear to use.|||بداية بسيطة. استخدام واضح.
+Les repères utiles avant votre premier import.|||A few things to know before your first import.|||معلومات مفيدة قبل أول استيراد.
+Formats et limites d’import|||Import formats and limits|||تنسيقات الاستيراد وحدوده
+Où sont traités mes fichiers ?|||Where are my files processed?|||أين تُعالَج ملفاتي؟
+Préparer avec méthode. Analyser avec confiance.|||Prepare with care. Analyze with confidence.|||أعدّ بمنهجية. وحلّل بثقة.
 Mode traitement sans compte : importez et préparez vos fichiers. La connexion et les quotas seront disponibles dès le retour de la base des comptes.|||Processing without an account: import and prepare your files. Sign-in and quotas will be available when the account database is restored.|||المعالجة دون حساب: استورد ملفاتك وجهّزها. سيعود تسجيل الدخول والحصص عند استعادة قاعدة بيانات الحسابات.
 Le service des comptes est temporairement indisponible. Réessayez plus tard.|||The account service is temporarily unavailable. Please try again later.|||خدمة الحسابات غير متاحة مؤقتًا. يرجى المحاولة لاحقًا.
 Plateforme de traitement des données|||DataFlow Studio|||منصّة معالجة وتحويل البيانات

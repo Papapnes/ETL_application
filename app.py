@@ -35,6 +35,7 @@ from ui.accounts import (
     sign_out,
 )
 from ui.i18n import LANGUAGES, display_metadata, display_rejections, translate
+from ui.landing import render_landing
 from ui.layout import render_contact, render_styles
 
 t = partial(translate, language=st.session_state.get("language", "fr"))
@@ -189,7 +190,7 @@ if not user and not account_db_error:
 if anonymous_processing:
     # The overview below owns the main title.  Rendering it here as well
     # creates the same keyed container twice on the fallback path.
-    st.info(
+    st.caption(
         t(
             "Mode traitement sans compte : importez et préparez vos fichiers. "
             "La connexion et les quotas seront disponibles dès le retour de la base des comptes."
@@ -204,60 +205,7 @@ if ss.stage == "Administration":
 if ss.demo:
     st.caption(t(":material/science: Mode démonstration · données fictives, aucune donnée client"))
 if ss.stage == "Vue d’ensemble":
-    st.badge(t("DE LA SOURCE À L’ANALYSE"), color="green")
-    render_platform_title(selected_language)
-    st.subheader(t("Des données prêtes.\nDes traitements reproductibles."))
-    st.markdown(
-        t(
-            "Rassemblez vos fichiers, définissez vos règles et préparez des données traçables pour vos analyses."
-        )
-    )
-    with st.container(horizontal=True):
-        st.button(
-            t("Importer mes fichiers"),
-            type="primary",
-            icon=":material/upload_file:",
-            on_click=go,
-            args=("1 · Importer",),
-        )
-        st.button(
-            t("Explorer la démonstration"),
-            icon=":material/play_arrow:",
-            on_click=demo_start,
-            key="demo_start",
-        )
-    st.space("medium")
-    cols = st.columns(3)
-    for col, icon, title, body in zip(
-        cols,
-        ["folder_open", "tune", "verified"],
-        ["01  Rassembler", "02  Standardiser", "03  Livrer"],
-        [
-            "CSV, Excel, JSON, Parquet et tables PDF dans un seul espace.",
-            "Des règles explicites et des recettes que vous pouvez réutiliser.",
-            "Des données validées, une quarantaine et un rapport de traçabilité.",
-        ],
-    ):
-        with col.container(border=True):
-            st.subheader(f":material/{icon}: {t(title)}")
-            st.write(t(body))
-    left, right = st.columns([1.5, 1])
-    with left.container(border=True):
-        st.subheader(t("Une recette, plusieurs traitements"))
-        st.write(
-            t(
-                "Prévisualisez les sources, choisissez les types de colonnes et contrôlez les valeurs obligatoires. Enregistrez ensuite votre recette JSON pour préparer les prochains fichiers de même structure."
-            )
-        )
-        st.caption(t("Import → Préparation → Contrôle → Export"))
-    with right.container(border=True):
-        st.subheader(t("À savoir avant de commencer"))
-        st.write(t("25 Mo par fichier · 20 fichiers par lot · 100 000 lignes par traitement."))
-        st.caption(
-            t(
-                "PDF : tables textuelles avec vérification obligatoire. OCR et surveillance automatique de dossier non inclus."
-            )
-        )
+    render_landing(selected_language, render_platform_title, go, demo_start)
 elif ss.stage == "1 · Importer":
     st.caption(t("ÉTAPE 01 / 04"))
     st.title(t("Rassemblez vos sources"))

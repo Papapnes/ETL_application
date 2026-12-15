@@ -111,3 +111,21 @@ def test_quota_outage_blocks_authenticated_execution(monkeypatch):
     assert button(app, "Appliquer et contrôler").disabled
     assert app.warning
     assert app.session_state["result"] is None
+
+
+def test_landing_preview_does_not_change_the_workspace(monkeypatch):
+    monkeypatch.setattr("ui.accounts._service", unavailable_database)
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    assert not app.exception
+    app.segmented_control(key="landing_preview_view").set_value("Avant traitement").run()
+    assert not app.exception
+    assert any("12 lignes à préparer" in item.proto.body for item in app.get("html"))
+    app.segmented_control(key="landing_preview_view").set_value("Après traitement").run()
+    assert any("8 lignes prêtes à analyser" in item.proto.body for item in app.get("html"))
+    assert app.session_state["datasets"] == []
+    assert app.session_state["recipe"] is None
+    assert app.session_state["result"] is None
+    assert app.session_state["history"] == []
+    app.button(key="landing_import").click().run()
+    assert not app.exception
+    assert app.session_state["stage"] == "1 · Importer"
