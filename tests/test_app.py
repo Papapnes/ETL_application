@@ -1,6 +1,12 @@
 from pathlib import Path
 
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from accounts.errors import DatabaseError
+from accounts.service import Accounts
 from tests.support import signed_in_app
+from ui.i18n import translate
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
@@ -54,3 +60,54 @@ def test_batch_selection_survives_navigation():
     button(app, "Ajuster la recette").click().run()
     assert not app.exception
     assert len(app.multiselect[0].value) == 2
+
+
+def unavailable_database(*args, **kwargs):
+    raise DatabaseError("Base de comptes indisponible.")
+
+
+@pytest.mark.parametrize("language", ["fr", "en", "ar"])
+def test_anonymous_outage_demo_reaches_export(monkeypatch, language):
+    monkeypatch.setattr("ui.accounts._service", unavailable_database)
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.session_state["language"] = language
+    app.run()
+    assert not app.exception
+    assert "Mon compte" not in app.radio(key="stage").options
+    app.button(key="demo_start").click().run()
+    assert not app.exception
+    button(app, translate("Appliquer et contrôler", language)).click().run()
+    assert not app.exception
+    assert [m.value for m in app.metric] == ["12", "8", "4", "1"]
+    button(app, translate("Passer à l’export", language)).click().run()
+    app.checkbox[0].check().run()
+    button(app, translate("Générer le dossier ZIP", language)).click().run()
+    assert not app.exception
+    assert app.session_state["package"][1][:2] == b"PK"
+    app.radio(key="stage").set_value("Journal").run()
+    assert not app.exception
+    assert len(app.session_state["history"]) == 1
+
+
+def test_signed_in_outage_does_not_become_anonymous(monkeypatch):
+    app = signed_in_app(APP).run()
+    token = app.session_state["auth_token"]
+    app.button(key="demo_start").click().run()
+    monkeypatch.setattr("ui.accounts._service", unavailable_database)
+    app.run()
+    assert not app.exception
+    assert app.error
+    assert app.session_state["auth_token"] == token
+    assert not app.button
+    assert app.session_state["result"] is None
+
+
+def test_quota_outage_blocks_authenticated_execution(monkeypatch):
+    app = signed_in_app(APP).run()
+    app.button(key="demo_start").click().run()
+    monkeypatch.setattr(Accounts, "quota", unavailable_database)
+    app.run()
+    assert not app.exception
+    assert button(app, "Appliquer et contrôler").disabled
+    assert app.warning
+    assert app.session_state["result"] is None
